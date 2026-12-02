@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Disparador WhatsApp",
+  "version": "3.0",
+  "description": "Envia mensagens no WhatsApp Web para uma lista de números, com intervalo aleatório.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://*.supabase.co/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Disparador WhatsApp"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "config.js",
+        "license.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

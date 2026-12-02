@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --forest: #0B3D2E;
+    --forest-soft: #145A43;
+    --wa: #25D366;
+    --btn: #0B7A42;
+    --btn-hover: #096536;
+    --bg: #EAF1EC;
+    --card: #FFFFFF;
+    --line: #D3DFD7;
+    --ink: #0E2A21;
+    --muted: #5B7066;
+    --danger: #B3382C;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 380px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  /* ---------- cabeçalho ---------- */
+  .top {
+    background: var(--forest);
+    color: #fff;
+    padding: 14px 14px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 11px;
+  }
+  .mark { width: 34px; height: 34px; flex: none; }
+  .brand { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand strong { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand span { font-size: 12px; color: #A9D8BE; }
+  .lic {
+    flex-basis: 100%;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(37, 211, 102, .14);
+    color: #C6F2D8;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 12px;
+  }
+  .lic::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--wa); flex: none; }
+  .lic:hover { background: rgba(37, 211, 102, .24); }
+
+  .wrap { padding: 12px 12px 4px; }
+
+  /* ---------- ativação ---------- */
+  .gate { margin: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .gate h2 { margin: 0 0 4px; font-size: 15px; }
+  .gate p { margin: 0 0 12px; color: var(--muted); }
+  .gate input[type=text] {
+    width: 100%; padding: 11px 12px; text-align: center;
+    border: 1.5px solid var(--line); border-radius: 8px; background: #FBFDFC;
+    font: 600 15px ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+  }
+  .gate .actions { margin-top: 10px; }
+  .gate .msg { margin: 10px 0 0; color: var(--danger); font-weight: 600; }
+  .gate .msg:empty { display: none; }
+  .gate .hint { margin: 12px 0 0; }
+  .gate a { color: var(--btn); font-weight: 600; }
+  #deviceId { word-break: break-all; }
+
+  /* ---------- status ---------- */
+  #statusCard { background: var(--forest); color: #D8EEE0; border-radius: 12px; padding: 11px 12px; }
+  #status { font-size: 12.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  #log { max-height: 104px; overflow: auto; margin-top: 8px; font-size: 12px; scrollbar-width: thin; scrollbar-color: #2F7A5E transparent; }
+  #log:empty { display: none; }
+  #log div { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  #log div::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; transform: translateY(-1px); }
+  .ok { color: #5BE08F; } .fail { color: #FF9A8B; } .wait { color: #8FB3A0; }
+
+  /* ---------- seções ---------- */
+  details { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; }
+  details:not([open]) { padding-bottom: 0; }
+  summary {
+    margin: 0 -12px; padding: 12px; cursor: pointer; list-style: none;
+    font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ""; width: 7px; height: 7px; flex: none;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg) translateY(-2px); transition: transform .15s;
+  }
+  details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -1px); }
+
+  label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  small, .hint { color: var(--muted); font-weight: 400; font-size: 12px; }
+  p.hint { margin: 8px 0 0; }
+
+  textarea, input[type=number], input[type=datetime-local], select {
+    width: 100%; padding: 8px 10px; background: #FBFDFC; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; font: inherit;
+  }
+  textarea { height: 72px; resize: vertical; }
+  select {
+    appearance: none; padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235B7066' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center;
+  }
+  input[type=file] { width: 100%; font: inherit; color: var(--muted); }
+  input[type=file]::file-selector-button {
+    margin-right: 10px; padding: 6px 11px; border: 1px solid var(--btn); border-radius: 7px;
+    background: #fff; color: var(--btn); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  input[type=file]::file-selector-button:hover { background: #EAF6EF; }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--btn); box-shadow: 0 0 0 3px rgba(37, 211, 102, .30); }
+
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; min-width: 0; }
+
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 12.5px; margin: 11px 0 0; line-height: 1.4; }
+  .check input { margin: 2px 0 0; accent-color: var(--btn); width: 15px; height: 15px; flex: none; }
+
+  /* ---------- botões ---------- */
+  button {
+    padding: 9px 14px; border: 1px solid transparent; border-radius: 9px;
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: var(--ink); border-color: var(--line);
+  }
+  button:hover { background: #F3F8F5; }
+  button:focus-visible, summary:focus-visible, .lic:focus-visible { outline: 2px solid var(--wa); outline-offset: 2px; }
+  .btn-primary { background: var(--btn); color: #fff; border-color: var(--btn); flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; padding: 11px 14px; }
+  .btn-primary:hover { background: var(--btn-hover); }
+  .btn-stop { color: var(--danger); border-color: #E3B9B3; }
+  .btn-stop:hover { background: #FBEDEB; }
+  #stage2 { width: 100%; margin-top: 10px; color: var(--btn); border-color: var(--btn); }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions.small { margin: 12px 0 0; }
+  .actions.small button { flex: 1; font-size: 12px; padding: 7px 8px; color: var(--muted); }
+
+  /* barra fixa embaixo */
+  .bar { position: sticky; bottom: 0; margin-top: 12px; padding: 10px 12px 12px; background: var(--bg); border-top: 1px solid var(--line); }
+  .bar .check { margin: 0 0 10px; font-size: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
+</style>
+</head>
+<body>
+  <header class="top">
+    <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+      <rect width="34" height="34" rx="9" fill="#25D366"/>
+      <path d="M7.5 16.2 26.5 8.5l-5.6 17.8-4.3-6.6z" fill="#0B3D2E"/>
+      <path d="m16.6 19.7 10-11.2" stroke="#25D366" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="brand"><strong>Disparador</strong><span>para WhatsApp Web</span></div>
+    <div id="licenseInfo" class="lic" style="display:none"></div>
+  </header>
+
+  <div id="licenseGate" class="gate" style="display:none">
+    <h2>Ative sua licença</h2>
+    <p>Cole a key que você recebeu para usar a extensão.</p>
+    <input id="keyInput" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+    <div class="actions"><button id="activate" class="btn-primary">Ativar</button></div>
+    <p id="licenseMsg" class="msg"></p>
+    <p class="hint"><span id="contactText"></span> <a id="contactLink" href="#" target="_blank"></a></p>
+    <p class="hint">ID deste computador (se o suporte pedir): <span id="deviceId"></span></p>
+  </div>
+
+  <div id="app">
+    <div class="wrap">
+
+    <div id="statusCard">
+      <div id="status">Parado.</div>
+      <div id="log"></div>
+    </div>
+
+    <details open>
+      <summary>Contatos</summary>
+      <label>Lista <small>(numero,nome — ou 1ª linha com cabeçalho: telefone,nome,empresa,cidade)</small></label>
+      <textarea id="numbers" placeholder="5521999999999,Maria&#10;21988888888,João"></textarea>
+      <label>Importar arquivo <small>(.csv ou .xlsx, 1ª planilha)</small></label>
+      <input id="file" type="file" accept=".csv,.txt,.xlsx">
+    </details>
+
+    <details open>
+      <summary>Mensagens</summary>
+      <label>Como alternar</label>
+      <select id="mode">
+        <option value="ordem">Versões completas, em ordem (1, 2, 3, 1, 2, 3...)</option>
+        <option value="sorteio">Versões completas, sorteadas</option>
+        <option value="partes">Montar por partes (abertura + corpo + fecho)</option>
+      </select>
+
+      <div id="versionsBox">
+        <label>Versões <small>(separe cada uma com uma linha só com ---)</small></label>
+        <textarea id="versions" style="height:130px" placeholder="Olá {nome}, tudo bem?&#10;---&#10;Oi {primeiro_nome}! Posso te falar rapidinho?&#10;---&#10;{nome}, tudo certo por aí?"></textarea>
+      </div>
+
+      <div id="partsBox">
+        <label>Aberturas <small>(separe com ---)</small></label>
+        <textarea id="partsOpen" placeholder="Olá {nome}!&#10;---&#10;Oi {nome}, tudo bem?"></textarea>
+        <label>Corpos <small>(obrigatório, separe com ---)</small></label>
+        <textarea id="partsBody" placeholder="Estou entrando em contato sobre..."></textarea>
+        <label>Fechos <small>(separe com ---)</small></label>
+        <textarea id="partsClose" placeholder="Qualquer dúvida, é só responder.&#10;---&#10;Fico no aguardo!"></textarea>
+      </div>
+
+      <label class="check"><input id="twoStep" type="checkbox"> Duas etapas: enviar primeiro só uma pergunta curta e mandar o conteúdo principal só para quem responder</label>
+      <div id="mainBox">
+        <p class="hint">Com duas etapas, as mensagens acima são a abertura (a pergunta). O conteúdo principal vai abaixo.</p>
+        <label>Conteúdo principal <small>(separe versões com ---)</small></label>
+        <textarea id="mainText" placeholder="Que bom! Então segue a proposta..."></textarea>
+        <button id="stage2">Etapa 2: enviar conteúdo a quem respondeu</button>
+      </div>
+      <p class="hint">Variáveis: {nome}, {primeiro_nome} e qualquer coluna do cabeçalho (ex.: {empresa}).</p>
+    </details>
+
+    <details open>
+      <summary>Ritmo e proteção contra spam</summary>
+      <div class="row">
+        <div><label>Intervalo mín. (s)</label><input id="minDelay" type="number" min="5" value="20"></div>
+        <div><label>Intervalo máx. (s)</label><input id="maxDelay" type="number" min="5" value="60"></div>
+      </div>
+      <div class="row">
+        <div><label>Limite por dia</label><input id="dailyLimit" type="number" min="1" value="50"></div>
+        <div><label>Pausa a cada (msgs)</label><input id="batchSize" type="number" min="1" value="10"></div>
+      </div>
+      <div class="row">
+        <div><label>Pausa mín. (min)</label><input id="pauseMin" type="number" min="1" value="5"></div>
+        <div><label>Pausa máx. (min)</label><input id="pauseMax" type="number" min="1" value="10"></div>
+      </div>
+      <div class="row">
+        <div><label>Enviar a partir das (h)</label><input id="startHour" type="number" min="0" max="23" value="8"></div>
+        <div><label>Até às (h)</label><input id="endHour" type="number" min="1" max="24" value="20"></div>
+      </div>
+      <label class="check"><input id="warmOn" type="checkbox" checked> Aquecimento do número: o limite diário sobe aos poucos até o "Limite por dia"</label>
+      <div id="warmBox" class="row">
+        <div><label>Primeiro dia (msgs)</label><input id="warmStart" type="number" min="1" value="10"></div>
+        <div><label>Aumento por dia</label><input id="warmStep" type="number" min="1" value="10"></div>
+      </div>
+      <label>Pular quem já recebeu nos últimos (dias) <small>(0 = não pular)</small></label>
+      <input id="historyDays" type="number" min="0" value="30">
+      <label>Não enviar para <small>(opt-out; "SAIR" detectado entra aqui sozinho)</small></label>
+      <textarea id="blocklist" placeholder="Um número por linha"></textarea>
+      <label class="check"><input id="optOut" type="checkbox" checked> Adicionar no fim: "Para não receber mais mensagens, responda SAIR."</label>
+      <label class="check"><input id="typing" type="checkbox" checked> Simular tempo de digitação antes de enviar</label>
+      <label>Agendar início <small>(deixe vazio para começar agora; a aba precisa ficar aberta)</small></label>
+      <input id="startAt" type="datetime-local">
+    </details>
+
+    <div class="actions small">
+      <button id="export">Exportar relatório (CSV)</button>
+      <button id="clearHistory">Limpar histórico de envios</button>
+    </div>
+    </div>
+
+    <div class="bar">
+      <label class="check"><input id="consent" type="checkbox"> Confirmo que todos os contatos autorizaram receber minhas mensagens.</label>
+      <div class="actions">
+        <button id="start" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 6.2 13 1 9.6 13 6.4 8.6z" fill="currentColor"/></svg>
+          Iniciar
+        </button>
+        <button id="stop" class="btn-stop">Parar</button>
+        <button id="clear">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="license.js"></script>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

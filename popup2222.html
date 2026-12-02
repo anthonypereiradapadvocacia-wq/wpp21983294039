@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 360px; font: 13px system-ui, sans-serif; margin: 12px; color: #1f2933; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  label { display: block; margin: 8px 0 3px; font-weight: 600; }
+  textarea, input[type=number], input[type=datetime-local], select { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #c4cdd5; border-radius: 6px; font: inherit; }
+  textarea { height: 70px; resize: vertical; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  button { padding: 8px 12px; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; background: #e4e7eb; }
+  #start { background: #1fa855; color: #fff; flex: 1; }
+  #stop { background: #d64545; color: #fff; }
+  #stage2 { background: #2f6fed; color: #fff; width: 100%; margin-top: 8px; }
+  .actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .actions.small button { font-size: 12px; padding: 6px 8px; }
+  #status { margin-top: 10px; padding: 8px; background: #f0f4f8; border-radius: 6px; line-height: 1.4; }
+  #log { max-height: 110px; overflow: auto; margin-top: 6px; font-size: 12px; }
+  .ok { color: #1a7f45; } .fail { color: #c0392b; } .wait { color: #7b8794; }
+  small, .hint { color: #7b8794; font-weight: 400; font-size: 12px; }
+  details { margin-top: 10px; border: 1px solid #c4cdd5; border-radius: 6px; padding: 6px 8px; }
+  summary { font-weight: 700; cursor: pointer; }
+  .check { display: flex; gap: 6px; align-items: flex-start; font-weight: 400; margin: 8px 0 0; }
+  .check input { margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>Disparador WhatsApp</h1>
+
+  <div id="licenseGate" style="display:none">
+    <p><b>Ative sua licença para usar a extensão.</b></p>
+    <label>Key</label>
+    <input id="keyInput" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #c4cdd5;border-radius:6px;font:inherit;text-transform:uppercase">
+    <div class="actions"><button id="activate" style="background:#1fa855;color:#fff;flex:1">Ativar</button></div>
+    <p id="licenseMsg" class="hint" style="color:#c0392b"></p>
+    <p class="hint"><span id="contactText"></span> <a id="contactLink" href="#" target="_blank"></a></p>
+    <p class="hint">ID deste computador (se o suporte pedir): <span id="deviceId"></span></p>
+  </div>
+  <div id="licenseInfo" class="hint" style="display:none;margin-bottom:6px"></div>
+
+  <div id="app">
+
+  <details open>
+    <summary>Contatos</summary>
+    <label>Lista <small>(numero,nome — ou 1ª linha com cabeçalho: telefone,nome,empresa,cidade)</small></label>
+    <textarea id="numbers" placeholder="5521999999999,Maria&#10;21988888888,João"></textarea>
+    <label>Importar arquivo <small>(.csv ou .xlsx, 1ª planilha)</small></label>
+    <input id="file" type="file" accept=".csv,.txt,.xlsx">
+  </details>
+
+  <details open>
+    <summary>Mensagens</summary>
+    <label>Como alternar</label>
+    <select id="mode">
+      <option value="ordem">Versões completas, em ordem (1, 2, 3, 1, 2, 3...)</option>
+      <option value="sorteio">Versões completas, sorteadas</option>
+      <option value="partes">Montar por partes (abertura + corpo + fecho)</option>
+    </select>
+
+    <div id="versionsBox">
+      <label>Versões <small>(separe cada uma com uma linha só com ---)</small></label>
+      <textarea id="versions" style="height:130px" placeholder="Olá {nome}, tudo bem?&#10;---&#10;Oi {primeiro_nome}! Posso te falar rapidinho?&#10;---&#10;{nome}, tudo certo por aí?"></textarea>
+    </div>
+
+    <div id="partsBox">
+      <label>Aberturas <small>(separe com ---)</small></label>
+      <textarea id="partsOpen" placeholder="Olá {nome}!&#10;---&#10;Oi {nome}, tudo bem?"></textarea>
+      <label>Corpos <small>(obrigatório, separe com ---)</small></label>
+      <textarea id="partsBody" placeholder="Estou entrando em contato sobre..."></textarea>
+      <label>Fechos <small>(separe com ---)</small></label>
+      <textarea id="partsClose" placeholder="Qualquer dúvida, é só responder.&#10;---&#10;Fico no aguardo!"></textarea>
+    </div>
+
+    <label class="check"><input id="twoStep" type="checkbox"> Duas etapas: enviar primeiro só uma pergunta curta e mandar o conteúdo principal só para quem responder</label>
+    <div id="mainBox">
+      <p class="hint">Com duas etapas, as mensagens acima são a abertura (a pergunta). O conteúdo principal vai abaixo.</p>
+      <label>Conteúdo principal <small>(separe versões com ---)</small></label>
+      <textarea id="mainText" placeholder="Que bom! Então segue a proposta..."></textarea>
+      <button id="stage2">Etapa 2: enviar conteúdo a quem respondeu</button>
+    </div>
+    <p class="hint">Variáveis: {nome}, {primeiro_nome} e qualquer coluna do cabeçalho (ex.: {empresa}).</p>
+  </details>
+
+  <details open>
+    <summary>Ritmo e proteção contra spam</summary>
+    <div class="row">
+      <div><label>Intervalo mín. (s)</label><input id="minDelay" type="number" min="5" value="20"></div>
+      <div><label>Intervalo máx. (s)</label><input id="maxDelay" type="number" min="5" value="60"></div>
+    </div>
+    <div class="row">
+      <div><label>Limite por dia</label><input id="dailyLimit" type="number" min="1" value="50"></div>
+      <div><label>Pausa a cada (msgs)</label><input id="batchSize" type="number" min="1" value="10"></div>
+    </div>
+    <div class="row">
+      <div><label>Pausa mín. (min)</label><input id="pauseMin" type="number" min="1" value="5"></div>
+      <div><label>Pausa máx. (min)</label><input id="pauseMax" type="number" min="1" value="10"></div>
+    </div>
+    <div class="row">
+      <div><label>Enviar a partir das (h)</label><input id="startHour" type="number" min="0" max="23" value="8"></div>
+      <div><label>Até às (h)</label><input id="endHour" type="number" min="1" max="24" value="20"></div>
+    </div>
+    <label class="check"><input id="warmOn" type="checkbox" checked> Aquecimento do número: o limite diário sobe aos poucos até o "Limite por dia"</label>
+    <div id="warmBox" class="row">
+      <div><label>Primeiro dia (msgs)</label><input id="warmStart" type="number" min="1" value="10"></div>
+      <div><label>Aumento por dia</label><input id="warmStep" type="number" min="1" value="10"></div>
+    </div>
+    <label>Pular quem já recebeu nos últimos (dias) <small>(0 = não pular)</small></label>
+    <input id="historyDays" type="number" min="0" value="30">
+    <label>Não enviar para <small>(opt-out; "SAIR" detectado entra aqui sozinho)</small></label>
+    <textarea id="blocklist" placeholder="Um número por linha"></textarea>
+    <label class="check"><input id="optOut" type="checkbox" checked> Adicionar no fim: "Para não receber mais mensagens, responda SAIR."</label>
+    <label class="check"><input id="typing" type="checkbox" checked> Simular tempo de digitação antes de enviar</label>
+    <label>Agendar início <small>(deixe vazio para começar agora; a aba precisa ficar aberta)</small></label>
+    <input id="startAt" type="datetime-local">
+    <label class="check"><input id="consent" type="checkbox"> Confirmo que todos os contatos autorizaram receber minhas mensagens.</label>
+  </details>
+
+  <div class="actions">
+    <button id="start">Iniciar</button>
+    <button id="stop">Parar</button>
+    <button id="clear">Limpar</button>
+  </div>
+  <div class="actions small">
+    <button id="export">Exportar relatório (CSV)</button>
+    <button id="clearHistory">Limpar histórico de envios</button>
+  </div>
+
+  <div id="status">Parado.</div>
+  <div id="log"></div>
+  </div>
+  <script src="config.js"></script>
+  <script src="license.js"></script>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
